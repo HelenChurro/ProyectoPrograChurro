@@ -17,26 +17,62 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private InventoryItemSO currentWeapon;
     [SerializeField] private InventoryItemSO primaryWeapon;
     [SerializeField] private InventoryItemSO secondaryWeapon;
+
+    [Header("Equipped Equipment (SO)")]
+    [SerializeField] private InventoryItemSO equippedEquipment;
+
     [Header("Resources")]
     [Header("Player Health")]
-
     [SerializeField] private int playerHealth = 100;
+    private int baseHealth;
+    private int appliedExtraHealth = 0;
+
+    public int totalResources = 0;
+    private float attackTimer;
+
+    public List<InventoryItemSO> inventory = new List<InventoryItemSO>();
+
+    private void Awake()
+    {
+        baseHealth = playerHealth;
+    }
+
+    public void ApplyEquippedFromManager(InventoryItemSO weapon, InventoryItemSO equipment)
+    {
+        // Armita
+        if (weapon != null)
+        {
+            currentWeapon = weapon;
+        }
+
+        // Equipamientoo
+        playerHealth -= appliedExtraHealth;
+        appliedExtraHealth = 0;
+        equippedEquipment = equipment;
+
+        if (equippedEquipment != null)
+        {
+            appliedExtraHealth = Mathf.RoundToInt(equippedEquipment.extraHealth);
+            playerHealth += appliedExtraHealth;
+        }
+
+        Debug.Log("Arma" + (currentWeapon != null ? currentWeapon.itemName : "NoHay")
+                  + " Equipo " + (equippedEquipment != null ? equippedEquipment.itemName : "Non")
+                  + " Vida " + playerHealth);
+    }
 
     public void TakeDamage(int damage)
     {
         playerHealth -= damage;
-        Debug.Log("Recibiste DAÑO Vida: " + playerHealth);
+        Debug.Log("Recibiste daño " + playerHealth);
 
         if (playerHealth <= 0)
         {
-            Debug.Log("¡Moyiste");
+            Debug.Log("Moyiste");
             Destroy(gameObject);
             // Aquí puedes reiniciar la escena o mostrar pantalla de Game Over
         }
     }
-    public int totalResources = 0;
-
-    private float attackTimer;
 
     private void Update()
     {
@@ -50,7 +86,6 @@ public class PlayerController : MonoBehaviour
 
         Interactable();
     }
-    public List<InventoryItemSO> inventory = new List<InventoryItemSO>();
 
     public void AddItem(InventoryItemSO item)
     {
@@ -60,26 +95,27 @@ public class PlayerController : MonoBehaviour
 
     private void CambioArma()
     {
-
         if (Input.GetKeyDown(KeyCode.Tab))
         {
             if (currentWeapon == primaryWeapon && secondaryWeapon != null)
             {
                 currentWeapon = secondaryWeapon;
-                Debug.Log("Cambiado a arma secundaria: " + currentWeapon.itemName);
+                Debug.Log("secundaryarme " + currentWeapon.itemName);
             }
             else if (currentWeapon == secondaryWeapon && primaryWeapon != null)
             {
                 currentWeapon = primaryWeapon;
-                Debug.Log("Cambiado a arma primaria: " + currentWeapon.itemName);
+                Debug.Log("primariarm " + currentWeapon.itemName);
             }
         }
     }
+
     public void AddResources(int amount)
     {
         totalResources += amount;
         Debug.Log("Tienes recursos: " + totalResources);
     }
+
     private void MeleeAttack()
     {
         if (attackTimer > 0)
@@ -90,7 +126,6 @@ public class PlayerController : MonoBehaviour
         if (Input.GetMouseButtonDown(0))
         {
             if (attackTimer > 0) return;
-
 
             float damageToDeal = currentWeapon != null ? currentWeapon.damage : 1f;
             float attackSpeed = currentWeapon != null ? currentWeapon.attackSpeed : 1f;
@@ -103,14 +138,12 @@ public class PlayerController : MonoBehaviour
 
             if (Physics.Raycast(attackRay, out hitInfo, attackRange, enemyLayer))
             {
-
                 IDanable damageableTarget = hitInfo.transform.GetComponentInParent<IDanable>();
 
                 if (damageableTarget != null)
                 {
                     damageableTarget.TakeDamage(Mathf.RoundToInt(damageToDeal));
                 }
-
             }
             else
             {

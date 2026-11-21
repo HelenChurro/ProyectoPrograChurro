@@ -24,7 +24,21 @@ public class PatrolState : EnemyState
     public override void FrameUpdate()
     {
         base.FrameUpdate();
-        if ((advancedEnemy.transform.position - targetPosition).magnitude < 0.1f)
+
+        float distance = Vector3.Distance(
+            advancedEnemy.transform.position,
+            advancedEnemy.player.transform.position
+        );
+
+        if (distance <= advancedEnemy.detectionRadius)
+        {
+            Debug.Log("Jugador snifsnif");
+            stateMachine.ChangeState(advancedEnemy.chaseState);
+            return;
+        }
+
+        if (!advancedEnemy.agent.pathPending &&
+            advancedEnemy.agent.remainingDistance <= advancedEnemy.agent.stoppingDistance + 0.1f)
         {
             GetRandomPosition();
             advancedEnemy.agent.SetDestination(targetPosition);
@@ -34,17 +48,20 @@ public class PatrolState : EnemyState
 
     public void GetRandomPosition()
     {
-        bool foundPosition = false;
-        while (!foundPosition)
-        {
-            Vector3 _position = advancedEnemy.transform.position + (Vector3)UnityEngine.Random.insideUnitSphere * advancedEnemy.randomMovementRange;
-            _position.y = 0;
+        Vector3 position = advancedEnemy.transform.position +
+            Random.insideUnitSphere * advancedEnemy.randomMovementRange;
 
-            if (NavMesh.SamplePosition(_position, out NavMeshHit hit, 0.1f, NavMesh.AllAreas))
-            {
-                targetPosition = _position;
-                foundPosition = true;
-            }
+        position.y = advancedEnemy.transform.position.y;
+
+        if (NavMesh.SamplePosition(position, out NavMeshHit hit,
+            advancedEnemy.randomMovementRange, NavMesh.AllAreas))
+        {
+            targetPosition = hit.position;
+        }
+        else
+        {
+            targetPosition = advancedEnemy.transform.position;
         }
     }
 }
+

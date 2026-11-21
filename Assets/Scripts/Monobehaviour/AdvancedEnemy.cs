@@ -3,7 +3,7 @@ using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class AdvancedEnemy : MonoBehaviour
+public class AdvancedEnemy : MonoBehaviour, IDanable
 {
     [field: SerializeField] public int Health { get; set; }
     [field: SerializeField] public LayerMask HitBy { get; set; }
@@ -13,6 +13,8 @@ public class AdvancedEnemy : MonoBehaviour
     public ChaseState chaseState;
     public ConfussionState confussionState;
     public AttackState attackState;
+
+    public GameObject questionMark;
 
     public NavMeshAgent agent;
 
@@ -43,5 +45,32 @@ public class AdvancedEnemy : MonoBehaviour
 
         stateMachine.Initialize(patrolState);
     }
+    private void Update()
+    {
+        stateMachine.currentState.FrameUpdate();
+    }
+    public void TakeDamage(int damage)
+    {
+        Health -= damage;
 
+        Debug.Log("Vida del enemigo: " + Health);
+
+        if (Health <= 0)
+        {
+            Debug.Log("Enemigo derrotado");
+            Destroy(gameObject);
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, randomMovementRange);
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, detectionRadius);
+
+        Gizmos.color = Color.blue;
+        Gizmos.DrawWireSphere(transform.position, attackRadius);
+    }
 }
