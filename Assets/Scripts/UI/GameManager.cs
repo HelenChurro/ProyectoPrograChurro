@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -30,11 +31,53 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        player = FindFirstObjectByType<PlayerController>();
+
+        GameObject foundPanel = FindInventoryPanelInScene();
+        if (foundPanel != null)
+        {
+            inventoryPanel = foundPanel;
+        }
+
+        slotButtons.Clear();
+        if (inventoryPanel != null)
+        {
+            slotButtons.AddRange(inventoryPanel.GetComponentsInChildren<InventorySlotButton>(true));
+            inventoryPanel.SetActive(false);
+        }
+
+        if (player != null && (equippedWeapon != null || equippedEquipment != null))
+        {
+            player.ApplyEquippedFromManager(equippedWeapon, equippedEquipment);
+        }
+    }
+
+    private GameObject FindInventoryPanelInScene()
+    {
+        foreach (GameObject obj in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (obj.scene.IsValid() && obj.name == "InventoryPanel")
+            {
+                return obj;
+            }
+        }
+        return null;
+    }
+
     private void Start()
     {
-        if (player == null)
-            player = FindFirstObjectByType<PlayerController>();
-
         if (inventoryPanel != null)
             inventoryPanel.SetActive(false);
     }

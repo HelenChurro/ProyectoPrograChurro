@@ -1,11 +1,24 @@
 using UnityEngine;
 
-public class Trap : MonoBehaviour, Interactable
+public class Trap : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem vfx;
+    [SerializeField] private int damage = 20;
 
-    public void Interact()
+    private void OnTriggerEnter(Collider other)
     {
-        vfx.Play();
+        Debug.Log("Entroo a la trampa" + other.name);
+
+        IDanable enemy = other.GetComponentInParent<IDanable>();
+
+        if (enemy != null)
+        {
+            Debug.Log("Sitocotrampa");
+
+            enemy.TakeDamage(damage);
+        }
+        else
+        {
+            Debug.Log("nohayEnemiguito");
+        }
     }
 }

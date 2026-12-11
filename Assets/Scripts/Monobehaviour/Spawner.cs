@@ -4,56 +4,98 @@ using UnityEngine;
 
 public class Spawner : MonoBehaviour
 {
-    [Header("Enemis")]
-    [SerializeField] private GameObject dayEnemyPrefab;
-    [SerializeField] private GameObject nightBossPrefab;
-
-    [Header("Spawners")]
+    [Header("Spawn Positions")]
     [SerializeField] private Transform[] spawnPositions;
 
-    private List<GameObject> activeNightEnemies = new List<GameObject>();
+    [Header("Wave Timing")]
+    [SerializeField] private float startDelay = 2f;//subirPaEnemigos
+    [SerializeField] private float timeBetweenWaves = 5f;
 
-    // Día
-    public IEnumerator DaySpawningRoutine(float duration)
+    public void StartSpawning(WaveSO[] waveInformation)
     {
-        float timer = 0f;
-        while (timer < duration)
-        {
-            if (spawnPositions.Length > 0 && dayEnemyPrefab != null)
-            {
-                int randomIndex = Random.Range(0, spawnPositions.Length);
-                Instantiate(dayEnemyPrefab, spawnPositions[randomIndex].position, Quaternion.identity);
-                Debug.Log("Spawneando enemigo de día al azar.");
-            }
+        if (waveInformation == null || waveInformation.Length == 0) {return;}
 
-            // espera
-            float waitTime = Random.Range(4f, 8f);
-            yield return new WaitForSeconds(waitTime);
-            timer += waitTime;
-        }
+        StopAllCoroutines();
+        StartCoroutine(SpawnAllWaves(waveInformation));
     }
 
-    // Nochecita Enemis grandes
-    public List<GameObject> SpawnNightWave(int amount)
+    private IEnumerator SpawnAllWaves(WaveSO[] waves)
     {
-        activeNightEnemies.Clear();
-
-        for (int i = 0; i < amount; i++)
+        if (startDelay > 0f)
         {
-            if (spawnPositions.Length > 0 && nightBossPrefab != null)
+            yield return new WaitForSeconds(startDelay);
+        }
+
+        for (int i = 0; i < waves.Length; i++)
+        {
+            WaveSO wave = waves[i];
+
+            if (wave == null || wave.enemies == null || wave.enemies.Length == 0)
             {
-                int randomIndex = Random.Range(0, spawnPositions.Length);
-                GameObject boss = Instantiate(nightBossPrefab, spawnPositions[randomIndex].position, Quaternion.identity);
+                continue;
+            }
 
-                //Noche
-                Enemy enemyScript = boss.GetComponent<Enemy>();
-                if (enemyScript != null) enemyScript.isNightBoss = true;
+            yield return StartCoroutine(WaveSpawningRoutine(wave));
 
-                activeNightEnemies.Add(boss);
+            if (i < waves.Length - 1 && timeBetweenWaves > 0f)
+            {
+                yield return new WaitForSeconds(timeBetweenWaves);
             }
         }
 
-        Debug.Log("¡OLEADA son {amount} enemigos!");
-        return activeNightEnemies;
+        Debug.Log("NOHAYoleadas");
+    }
+
+    private IEnumerator WaveSpawningRoutine(WaveSO waveInformation)
+    {
+        int positionIndex = 0;
+
+        foreach (EnemyData enemyData in waveInformation.enemies)
+        {
+            if (enemyData == null || enemyData.enemyPrefab == null || enemyData.amount <= 0)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < enemyData.amount; i++)
+            {
+                Vector3 spawnPosition;
+
+                if (waveInformation.waveType == WaveType.Static)
+                {
+                    if (waveInformation.staticPositions == null || waveInformation.staticPositions.Length == 0)
+                    {
+                        Debug.LogWarning("No hay posiciones estáticas.");
+                        yield break;
+                    }
+
+                    spawnPosition = waveInformation.staticPositions[positionIndex % waveInformation.staticPositions.Length];
+                    positionIndex++;
+                }
+                else
+                {
+                    if (spawnPositions == null || spawnPositions.Length == 0)
+                    {
+                        Debug.LogWarning("NohayPosiciones");
+                        yield break;
+                    }
+
+                    int randomIndex = Random.Range(0, spawnPositions.Length);
+                    spawnPosition = spawnPositions[randomIndex].position;
+                }
+
+                if (enemyData.enemyPrefab != null)
+                {
+                    Instantiate(enemyData.enemyPrefab, spawnPosition, Quaternion.identity);
+                }
+
+                if (!waveInformation.instantWave && waveInformation.timeBetweenEnemies > 0f)
+                {
+                    yield return new WaitForSeconds(waveInformation.timeBetweenEnemies);
+                }
+            }
+        }
+
+        Debug.Log("NOHAYoleadas");
     }
 }

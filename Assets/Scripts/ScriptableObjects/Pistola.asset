@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryItemSO
   itemName: Pistola
   itemType: 0
-  damage: 4
-  attackSpeed: 1
+  damage: 20
+  attackSpeed: 2
   extraHealth: 0

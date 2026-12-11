@@ -16,4 +16,4 @@ MonoBehaviour:
   itemType: 1
   damage: 0
   attackSpeed: 0
-  extraHealth: 1
+  extraHealth: 15

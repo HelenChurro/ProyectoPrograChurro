@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Menu.unity
+    guid: 7c8cf164de7788a43871f27f12774170
+  - enabled: 1
+    path: Assets/Scenes/Chamba.unity
+    guid: f92df670435bad44789feea78d34eb22
+  - enabled: 1
+    path: Assets/Scenes/Victory.unity
+    guid: ae20131620fdbdd4baac8df7661d76b9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -61,10 +61,10 @@ public class Enemy : MonoBehaviour, IDanable
         }
 
         //Semuere
-        DayNightManager manager = FindAnyObjectByType<DayNightManager>();
-        if (manager != null)
+        //DayNightManager manager = FindAnyObjectByType<DayNightManager>();
+        //if (manager != null)
         {
-            manager.OnEnemyKilled(this);
+            //manager.OnEnemyKilled(this);
         }
 
         Destroy(gameObject);

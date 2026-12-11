@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryItemSO
   itemName: Bate
   itemType: 0
-  damage: 2
+  damage: 5
   attackSpeed: 1
   extraHealth: 0

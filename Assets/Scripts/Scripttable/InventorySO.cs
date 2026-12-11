@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewItem", menuName = "Scriptable Objects(InventoryItem")]
+[CreateAssetMenu(fileName = "NewItem", menuName = "Scriptable Objects/InventoryItem")]
 
 public class InventoryItemSO : ScriptableObject
 {

@@ -1,5 +1,3 @@
-using Unity.IO.LowLevel.Unsafe;
-using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -49,14 +47,18 @@ public class AdvancedEnemy : MonoBehaviour, IDanable
     {
         stateMachine.currentState.FrameUpdate();
     }
+    private bool isDead = false;
+
     public void TakeDamage(int damage)
     {
-        Health -= damage;
+        if (isDead) return;
 
+        Health = Mathf.Max(0, Health - damage);
         Debug.Log("Vida del enemigo: " + Health);
 
         if (Health <= 0)
         {
+            isDead = true;
             Debug.Log("Enemigo derrotado");
             Destroy(gameObject);
         }

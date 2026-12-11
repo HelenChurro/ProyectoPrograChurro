@@ -9,7 +9,7 @@ public class Traps : MonoBehaviour, IDamagable
     [field: SerializeField] public int Health { get; set; }
     [field: SerializeField] public LayerMask HitBy { get; set; }
 
-    [SerializeField] private ParticleSystem explosion;
+    [SerializeField] private ParticleSystem explosion; //nohuboexplosion :(
 
     public void Die()
     {
